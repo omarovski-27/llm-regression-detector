@@ -105,6 +105,12 @@ python -m llm_regression_detector.eval.runner \
    - cases that were correct before and are wrong now  
 5. **Exit non-zero** if accuracy is below the threshold or regressions are found.
 
+## Limitations
+
+- The golden dataset has **15** cases. The smallest change in category accuracy you can measure is **100/15 ≈ 6.7 percentage points** (one case). A jump from 100% to 93.3% is one flip; there is nothing between those values.
+- Thresholds finer than that resolution are not meaningful at this size. Setting a gate at 97%, for example, does not distinguish any outcome the suite can actually produce.
+- LLM outputs are non-deterministic even at temperature 0. One case flipping between runs can be noise rather than a real regression. Treat single-case swings cautiously; repeated or multi-case drops are stronger signals.
+
 ## Project structure
 
 ```
