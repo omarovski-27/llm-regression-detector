@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-regression-detector"
+version = "0.1.0"
+description = "CI/CD-style regression detection for LLM-powered features"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Omar" },
+]
+keywords = [
+    "llm",
+    "evaluation",
+    "regression",
+    "prompt-testing",
+    "openai",
+    "ci",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "openai>=1.40.0",
+    "pydantic>=2.0.0",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/YOUR_USERNAME/llm-regression-detector"
+Repository = "https://github.com/YOUR_USERNAME/llm-regression-detector"
+Issues = "https://github.com/YOUR_USERNAME/llm-regression-detector/issues"
+
+[project.scripts]
+llm-eval = "llm_regression_detector.eval.runner:cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+llm_regression_detector = ["prompts/*.yaml"]

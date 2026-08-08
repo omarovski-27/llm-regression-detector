@@ -1,0 +1,186 @@
+# LLM Regression Detector
+
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![OpenAI](https://img.shields.io/badge/OpenAI-API-412991.svg)](https://platform.openai.com/)
+[![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF.svg)](.github/workflows/eval.yml)
+
+**Catch quality regressions in LLM features before they ship.**
+
+A lightweight, CI-friendly toolkit that re-runs your LLM feature against a golden dataset whenever prompts or models change — scoring outputs, comparing to a baseline, and failing the build when quality drops.
+
+---
+
+## The problem
+
+Traditional unit tests don't work well for LLMs. A prompt tweak or model upgrade can silently:
+
+- mis-route support tickets  
+- degrade summary quality  
+- flip edge cases that used to pass  
+
+Teams need something closer to **regression testing for AI**: fixed inputs, expected labels, scored outputs, and a baseline to compare against.
+
+## Key features
+
+| Feature | Description |
+| --- | --- |
+| **Golden dataset eval** | Run a versioned set of labeled cases end-to-end |
+| **Category accuracy** | Exact-match scoring for structured labels |
+| **Summary quality (1–5)** | Optional LLM-as-judge scoring vs reference summaries |
+| **Baseline comparison** | Detect accuracy drops, score drops, and newly failing cases |
+| **JSON reports** | Timestamped artifacts under `reports/` |
+| **CI ready** | GitHub Actions workflow with accuracy gates |
+
+**Latest local run (prompt v1 / gpt-4o-mini):** 100% category accuracy · avg summary score **4.47 / 5**
+
+## Architecture
+
+```
+┌──────────────┐     ┌─────────────────┐     ┌──────────────────┐
+│ Prompt vN    │────▶│ Feature under   │────▶│ Eval runner      │
+│ + model      │     │ test (classify) │     │ category + judge │
+└──────────────┘     └─────────────────┘     └────────┬─────────┘
+                                                      │
+                     ┌─────────────────┐              │
+                     │ Golden dataset  │──────────────┤
+                     │ data/golden/    │              │
+                     └─────────────────┘              ▼
+                                           ┌──────────────────┐
+                                           │ Report + baseline│
+                                           │ regression check │
+                                           └──────────────────┘
+```
+
+## Quick start
+
+**Requirements:** Python 3.11+, OpenAI API key
+
+```bash
+git clone https://github.com/YOUR_USERNAME/llm-regression-detector.git
+cd llm-regression-detector
+
+python -m venv .venv
+# Windows:  .venv\Scripts\activate
+# macOS/Linux:
+source .venv/bin/activate
+
+pip install -e .
+cp .env.example .env   # then set OPENAI_API_KEY
+```
+
+### Run evaluation
+
+```bash
+# Full eval (category + summary judge) — ~2 API calls per case
+python -m llm_regression_detector.eval.runner
+
+# Or after install:
+llm-eval
+```
+
+### Save a baseline
+
+```bash
+python -m llm_regression_detector.eval.runner --save-baseline
+# → baselines/v1_baseline.json
+```
+
+### CI-style run (cheaper)
+
+```bash
+python -m llm_regression_detector.eval.runner \
+  --no-summary-score \
+  --min-category-accuracy 90
+```
+
+## How regression detection works
+
+1. **Evaluate** each golden case with the current prompt/model.  
+2. **Score** category (exact match) and optionally summary quality (LLM judge, 1–5).  
+3. **Save** a full JSON report under `reports/eval_<timestamp>.json`.  
+4. **Compare** to `baselines/<prompt_version>_baseline.json` when present:
+   - category accuracy drop  
+   - average summary score drop  
+   - cases that were correct before and are wrong now  
+5. **Exit non-zero** if accuracy is below the threshold or regressions are found.
+
+## Project structure
+
+```
+llm-regression-detector/
+├── src/llm_regression_detector/
+│   ├── feature/classifier.py    # LLM feature under test
+│   ├── prompts/v1.yaml          # Versioned system prompt + few-shots
+│   ├── models/schemas.py        # Pydantic models
+│   └── eval/
+│       ├── runner.py            # CLI orchestration
+│       ├── scoring.py           # LLM-as-judge summaries
+│       ├── reporting.py         # JSON report / baseline I/O
+│       └── regression.py        # Baseline comparison
+├── data/golden/v1.json          # 15 hand-labeled cases
+├── baselines/v1_baseline.json   # Committed quality baseline
+├── reports/                     # Local run artifacts (gitignored)
+├── .github/workflows/eval.yml   # CI evaluation gate
+└── pyproject.toml
+```
+
+## Example output
+
+```
+============================================================
+LLM Regression Detector — Evaluation Report
+============================================================
+Prompt version : v1
+Model          : gpt-4o-mini
+------------------------------------------------------------
+Total cases           : 15
+Correct categories    : 15
+Category accuracy     : 100.0%
+Average summary score : 4.467 / 5  (15 scored)
+------------------------------------------------------------
+Category failures: none
+------------------------------------------------------------
+Baseline comparison : OK — no regressions detected
+  Accuracy : 100.0% → 100.0% (Δ +0.0 pp)
+  Summary  : 4.467 → 4.467 (Δ +0.0)
+============================================================
+Result: PASS (accuracy 100.0% >= 100.0%, no regressions)
+```
+
+## GitHub Actions
+
+Workflow: [`.github/workflows/eval.yml`](.github/workflows/eval.yml)
+
+- Triggers on **push** and **pull_request** to `main`  
+- Python **3.11**, installs the package, runs category-only eval  
+- Fails if category accuracy **&lt; 90%** or **regressions** vs committed baseline  
+
+**Required secret:** `OPENAI_API_KEY`  
+Repo → Settings → Secrets and variables → Actions → New repository secret
+
+## CLI reference
+
+| Flag | Purpose |
+| --- | --- |
+| `--save-baseline` | Write `baselines/<version>_baseline.json` |
+| `--no-summary-score` | Category scoring only (fewer API calls) |
+| `--min-category-accuracy PCT` | Pass threshold (default `100`, CI uses `90`) |
+| `--baseline PATH` | Override baseline file |
+| `--judge-model NAME` | Model for summary judging |
+
+## Roadmap
+
+- [x] Classifier + versioned prompts  
+- [x] Golden dataset + category eval  
+- [x] Summary LLM-as-judge  
+- [x] Baselines + regression detection  
+- [x] JSON reports + GitHub Actions  
+- [ ] HTML report dashboard  
+- [ ] Multi-feature / multi-prompt suites  
+- [ ] Cost and latency tracking  
+- [ ] Pluggable judges (local embeddings, custom metrics)  
+
+## License
+
+MIT — see [LICENSE](LICENSE).

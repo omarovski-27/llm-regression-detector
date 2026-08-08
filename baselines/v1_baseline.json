@@ -1,0 +1,182 @@
+{
+  "timestamp": "2026-08-08T20:33:58.419442+00:00",
+  "prompt_version": "v1",
+  "model_name": "gpt-4o-mini",
+  "judge_model": "gpt-4o-mini",
+  "golden_path": "C:\\Users\\Omar\\llm-regression-detector\\data\\golden\\v1.json",
+  "prompt_path": "C:\\Users\\Omar\\llm-regression-detector\\src\\llm_regression_detector\\prompts\\v1.yaml",
+  "total_cases": 15,
+  "correct_categories": 15,
+  "category_accuracy_pct": 100.0,
+  "average_summary_score": 4.467,
+  "summary_scores_count": 15,
+  "failed_cases": [],
+  "results": [
+    {
+      "case_id": "billing_001",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "category_correct": true,
+      "expected_summary": "Customer reports a duplicate subscription charge and requests a refund.",
+      "predicted_summary": "Customer requests a refund for a duplicate charge on their subscription this month, associated with the email john@example.com.\n",
+      "summary_score": 5,
+      "summary_rationale": "The predicted summary captures all key facts from the expected summary, including the duplicate charge and the request for a refund. The additional detail about the email address does not change the intent and is a minor wording difference.",
+      "error": null
+    },
+    {
+      "case_id": "technical_001",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "category_correct": true,
+      "expected_summary": "Customer reports a persistent 500 error on the dashboard preventing access to projects.",
+      "predicted_summary": "Customer reports a 500 error on the dashboard since this morning, preventing access to projects.\n",
+      "summary_score": 5,
+      "summary_rationale": "The predicted summary captures all key facts from the expected summary, including the 500 error, the dashboard, and the impact on access to projects. The addition of 'since this morning' is a minor detail that does not change the intent.",
+      "error": null
+    },
+    {
+      "case_id": "account_001",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "category_correct": true,
+      "expected_summary": "Customer cannot reset their password because reset emails are not being received.",
+      "predicted_summary": "Customer requests assistance with password reset as they are not receiving the reset emails to regain account access.\n",
+      "summary_score": 5,
+      "summary_rationale": "The predicted summary accurately captures the key facts of the expected summary, including the customer's inability to reset their password due to not receiving reset emails. The intent is the same, with only minor wording differences.",
+      "error": null
+    },
+    {
+      "case_id": "general_001",
+      "expected_category": "general",
+      "predicted_category": "general",
+      "category_correct": true,
+      "expected_summary": "Customer asks for a public roadmap or changelog while evaluating the product.",
+      "predicted_summary": "Customer inquires about the availability of a public roadmap or changelog to understand upcoming plans for the product.",
+      "summary_score": 5,
+      "summary_rationale": "The predicted summary accurately captures the key facts and intent of the expected summary, with only minor wording differences.",
+      "error": null
+    },
+    {
+      "case_id": "billing_002",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "category_correct": true,
+      "expected_summary": "Customer reports being charged for 5 seats instead of 3 and notes an incorrect VAT number on the invoice.",
+      "predicted_summary": "Customer reports being charged for 5 seats on their invoice despite having only 3 active users, and notes that the VAT number is incorrect on the invoice.\n",
+      "summary_score": 5,
+      "summary_rationale": "The predicted summary captures all key facts from the expected summary, including the charge for 5 seats instead of 3 and the incorrect VAT number. The intent is the same, with only minor wording differences.",
+      "error": null
+    },
+    {
+      "case_id": "technical_002",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "category_correct": true,
+      "expected_summary": "Customer reports unexpected 429 rate limit errors despite being under their limit.",
+      "predicted_summary": "Customer reports receiving HTTP 429 errors from the API despite being under the rate limit and not making any changes on their side.\n",
+      "summary_score": 4,
+      "summary_rationale": "The predicted summary captures the main points of the expected summary, including the occurrence of HTTP 429 errors and the customer's status regarding the rate limit. However, it adds a detail about not making changes on their side, which is not mentioned in the expected summary. This additional detail is minor but slightly alters the focus.",
+      "error": null
+    },
+    {
+      "case_id": "account_002",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "category_correct": true,
+      "expected_summary": "Customer requests to transfer workspace ownership to a colleague before leaving the company.",
+      "predicted_summary": "Customer requests to transfer ownership of the workspace to sarah@company.com due to leaving the company next week.\n",
+      "summary_score": 4,
+      "summary_rationale": "The predicted summary captures the main intent of the customer wanting to transfer workspace ownership due to leaving the company. However, it includes the specific email address and a timeline ('next week') that were not present in the expected summary, which could be considered a minor detail.",
+      "error": null
+    },
+    {
+      "case_id": "general_002",
+      "expected_category": "general",
+      "predicted_category": "general",
+      "category_correct": true,
+      "expected_summary": "Customer asks for recommended Notion integration approach or guidance while still evaluating options.",
+      "predicted_summary": "Customer inquires about recommended setup or best practices for integrating the tool with Notion for their knowledge base.",
+      "summary_score": 4,
+      "summary_rationale": "The predicted summary captures the main points of the customer's inquiry about Notion integration and mentions best practices, which aligns with the expected intent. However, it introduces the term 'knowledge base' which is not present in the expected summary, making it slightly less accurate.",
+      "error": null
+    },
+    {
+      "case_id": "billing_003",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "category_correct": true,
+      "expected_summary": "Customer wants to replace their payment card before the next renewal date.",
+      "predicted_summary": "Customer requests to update their payment method from Visa ending in 1111 to Mastercard ending in 4444 before the next renewal on the 15th.\n",
+      "summary_score": 5,
+      "summary_rationale": "The predicted summary captures all key facts from the expected summary, including the customer's intent to replace their payment card before the renewal date. It provides additional specific details about the card types and numbers, which do not alter the intent.",
+      "error": null
+    },
+    {
+      "case_id": "technical_003",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "category_correct": true,
+      "expected_summary": "Customer reports a Python SDK crash in list_projects after upgrading to v2.4.0.",
+      "predicted_summary": "Customer reports a crash in the Python SDK with a TypeError after upgrading to v2.4.0 when calling client.list_projects().\n",
+      "summary_score": 4,
+      "summary_rationale": "The predicted summary captures the main points of the expected summary, including the crash in the Python SDK and the version upgrade. However, it adds a specific error type (TypeError) and a method call (client.list_projects()), which are not mentioned in the expected summary. This additional detail is minor but not essential, leading to a score of 4.",
+      "error": null
+    },
+    {
+      "case_id": "account_003",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "category_correct": true,
+      "expected_summary": "Customer is locked out after enabling MFA; authenticator and backup codes fail for maria@acme.io.",
+      "predicted_summary": "Customer is unable to access their account after enabling MFA, as none of the authenticator or backup codes work for maria@acme.io.\n",
+      "summary_score": 5,
+      "summary_rationale": "The predicted summary captures all key facts from the expected summary, including the issue of being locked out after enabling MFA and the failure of both authenticator and backup codes for the specified email. The intent remains the same, with only minor wording differences.",
+      "error": null
+    },
+    {
+      "case_id": "general_003",
+      "expected_category": "general",
+      "predicted_category": "general",
+      "category_correct": true,
+      "expected_summary": "Customer requests a bulk CSV export feature for comments for compliance reporting.",
+      "predicted_summary": "Customer requests a feature to bulk-export comments to CSV for compliance purposes on a quarterly basis.\n",
+      "summary_score": 4,
+      "summary_rationale": "The predicted summary captures the main request for a bulk CSV export feature for comments related to compliance reporting. However, it adds the detail of 'quarterly basis,' which is not mentioned in the expected summary, making it a minor detail that is not essential to the main point.",
+      "error": null
+    },
+    {
+      "case_id": "billing_004",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "category_correct": true,
+      "expected_summary": "Customer demands cancellation and a refund of the latest $299 charge after poor experience and ignored support.",
+      "predicted_summary": "Customer requests immediate cancellation and a refund for a $299 charge, expressing frustration over lack of support and product issues.\n",
+      "summary_score": 4,
+      "summary_rationale": "The predicted summary captures the main points of the expected summary, including the request for cancellation and refund, the amount, and the customer's frustration. However, it adds 'product issues' which is not mentioned in the expected summary, making it slightly less accurate.",
+      "error": null
+    },
+    {
+      "case_id": "technical_004",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "category_correct": true,
+      "expected_summary": "Customer reports intermittent missing webhook events and asks for delivery log review for a specific endpoint and workspace.",
+      "predicted_summary": "Customer reports that webhooks are unreliable, with about 1 in 10 events not arriving, and requests a check of delivery logs for a specific endpoint and workspace.\n",
+      "summary_score": 4,
+      "summary_rationale": "The predicted summary captures the main points of the expected summary, including the customer's report of missing webhook events and the request for a delivery log review. However, it introduces a specific statistic ('about 1 in 10 events not arriving') that is not present in the expected summary, which slightly alters the factual accuracy.",
+      "error": null
+    },
+    {
+      "case_id": "account_004",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "category_correct": true,
+      "expected_summary": "Customer requests admin role on workspace Marketing EU for lee@company.com after the previous admin left.",
+      "predicted_summary": "Customer requests to be made an admin on the 'Marketing EU' workspace due to the previous admin leaving, preventing role changes and invitations.",
+      "summary_score": 4,
+      "summary_rationale": "The predicted summary captures the main points of the expected summary, including the request for an admin role and the reason for the request. However, it adds a detail about preventing role changes and invitations, which is not mentioned in the expected summary. This additional detail is minor but slightly alters the focus.",
+      "error": null
+    }
+  ],
+  "is_baseline": true
+}

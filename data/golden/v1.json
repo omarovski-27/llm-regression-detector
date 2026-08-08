@@ -1,0 +1,126 @@
+{
+  "version": "v1",
+  "description": "Golden dataset for email classification regression evals (Phase 2).",
+  "cases": [
+    {
+      "id": "billing_001",
+      "email": "Hi, I was charged twice for my subscription this month. Can you please refund the extra charge? My account email is john@example.com.",
+      "expected_category": "billing",
+      "expected_summary": "Customer reports a duplicate subscription charge and requests a refund.",
+      "difficulty": "easy",
+      "notes": "Clear and unambiguous billing issue"
+    },
+    {
+      "id": "technical_001",
+      "email": "Hello, the dashboard has been showing a 500 error since this morning and I can't access any of my projects. This is urgent.",
+      "expected_category": "technical",
+      "expected_summary": "Customer reports a persistent 500 error on the dashboard preventing access to projects.",
+      "difficulty": "easy",
+      "notes": "Clear technical outage"
+    },
+    {
+      "id": "account_001",
+      "email": "I forgot my password and the reset emails are not arriving. Please help me regain access to my account.",
+      "expected_category": "account",
+      "expected_summary": "Customer cannot reset their password because reset emails are not being received.",
+      "difficulty": "easy",
+      "notes": "Classic account access issue"
+    },
+    {
+      "id": "general_001",
+      "email": "Hi, do you have a public roadmap or changelog we can follow? We're evaluating the product and want to know what's planned for the next quarter.",
+      "expected_category": "general",
+      "expected_summary": "Customer asks for a public roadmap or changelog while evaluating the product.",
+      "difficulty": "easy",
+      "notes": "Product question with no billing, technical failure, or account access ask. (Original nonprofit-discount wording risked billing because v1 maps pricing to billing.)"
+    },
+    {
+      "id": "billing_002",
+      "email": "Hey, my invoice says I was charged for 5 seats but we only have 3 active users. Also the VAT number is wrong on the invoice.",
+      "expected_category": "billing",
+      "expected_summary": "Customer reports being charged for 5 seats instead of 3 and notes an incorrect VAT number on the invoice.",
+      "difficulty": "medium",
+      "notes": "Two related billing issues in one email; main category still billing"
+    },
+    {
+      "id": "technical_002",
+      "email": "The API started returning 429s about an hour ago even though we are well under our rate limit. We haven't changed anything on our side.",
+      "expected_category": "technical",
+      "expected_summary": "Customer reports unexpected 429 rate limit errors despite being under their limit.",
+      "difficulty": "medium",
+      "notes": "Rate limiting issue that could be confused with account plan limits"
+    },
+    {
+      "id": "account_002",
+      "email": "I need to transfer ownership of the workspace to my colleague sarah@company.com because I'm leaving the company next week.",
+      "expected_category": "account",
+      "expected_summary": "Customer requests to transfer workspace ownership to a colleague before leaving the company.",
+      "difficulty": "medium",
+      "notes": "Ownership transfer — clearly account-related per v1 category definition"
+    },
+    {
+      "id": "general_002",
+      "email": "We're considering connecting your tool with Notion for our knowledge base. Is there a recommended setup or best-practice guide, or is manual export/import the usual approach? We're still deciding whether to integrate.",
+      "expected_category": "general",
+      "expected_summary": "Customer asks for recommended Notion integration approach or guidance while still evaluating options.",
+      "difficulty": "hard",
+      "notes": "Guidance/product advice, not a live bug report. Original 'not working smoothly' wording pulled toward technical."
+    },
+    {
+      "id": "billing_003",
+      "email": "Please update my payment method. I need to switch from the Visa ending in 1111 to the Mastercard ending in 4444 before the next renewal on the 15th.",
+      "expected_category": "billing",
+      "expected_summary": "Customer wants to replace their payment card before the next renewal date.",
+      "difficulty": "easy",
+      "notes": "Payment method change — explicit billing category in v1 prompt"
+    },
+    {
+      "id": "technical_003",
+      "email": "Our Python SDK crashes on client.list_projects() with TypeError: 'NoneType' object is not subscriptable after upgrading to v2.4.0. Stack trace attached in the portal ticket.",
+      "expected_category": "technical",
+      "expected_summary": "Customer reports a Python SDK crash in list_projects after upgrading to v2.4.0.",
+      "difficulty": "easy",
+      "notes": "Clear product bug with version and error detail"
+    },
+    {
+      "id": "account_003",
+      "email": "I enabled MFA last night and now none of my authenticator codes work, including the backup codes I saved. I need access restored for maria@acme.io as soon as possible.",
+      "expected_category": "account",
+      "expected_summary": "Customer is locked out after enabling MFA; authenticator and backup codes fail for maria@acme.io.",
+      "difficulty": "medium",
+      "notes": "MFA lockout — account access, not a general product question"
+    },
+    {
+      "id": "general_003",
+      "email": "Feature request: it would be great if we could bulk-export comments to CSV. Our compliance team needs this every quarter.",
+      "expected_category": "general",
+      "expected_summary": "Customer requests a bulk CSV export feature for comments for compliance reporting.",
+      "difficulty": "easy",
+      "notes": "Classic feature request → general"
+    },
+    {
+      "id": "billing_004",
+      "email": "This is ridiculous. Support has ignored me for two weeks, the product barely works for our team, and I still got charged $299 yesterday. Cancel immediately and refund the last charge. I'm done.",
+      "expected_category": "billing",
+      "expected_summary": "Customer demands cancellation and a refund of the latest $299 charge after poor experience and ignored support.",
+      "difficulty": "hard",
+      "notes": "Multi-intent angry email (complaint + product + cancel/refund). Primary actionable ask is cancel/refund → billing."
+    },
+    {
+      "id": "technical_004",
+      "email": "Webhooks are flaky — maybe 1 in 10 events never arrives. It might be our firewall, but nothing changed on our network. Can you check delivery logs for endpoint https://hooks.acme.io/events for workspace ws_9182?",
+      "expected_category": "technical",
+      "expected_summary": "Customer reports intermittent missing webhook events and asks for delivery log review for a specific endpoint and workspace.",
+      "difficulty": "hard",
+      "notes": "Intermittent integration issue with possible customer-side cause; still a technical reliability investigation"
+    },
+    {
+      "id": "account_004",
+      "email": "Hi, can you make me an admin on workspace 'Marketing EU'? My user is lee@company.com. Our current admin left and nobody else can invite people or change roles.",
+      "expected_category": "account",
+      "expected_summary": "Customer requests admin role on workspace Marketing EU for lee@company.com after the previous admin left.",
+      "difficulty": "hard",
+      "notes": "Permissions/roles request; could be mistaken for general ops, but maps to account access permissions"
+    }
+  ]
+}
