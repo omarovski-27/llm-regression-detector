@@ -169,11 +169,11 @@ This section is the **evidence slot** for a real regression demo.
 `src/llm_regression_detector/prompts/v1_degraded.yaml` is **not** the same as `v1.yaml`. It deliberately:
 
 - Sets `version: "v1_degraded"`
-- **Removes 2 of 3 few-shot examples** (keeps only the billing example; drops technical and account)
-- **Weakens category definitions** (vague one-liners instead of concrete topic lists)
-- **Drops important rules** (no “single best category”, no multi-topic “main ask”, no “don’t invent details”)
+- **Narrows** billing / technical / account to “clearly only / confirmed only” cases
+- Adds a strong wrong default: **“When in doubt, classify as general”** (and prefer general on multi-topic or uncertain mail)
+- Replaces few-shots with a single **general**-leaning mixed example
 
-That is the kind of “simplify the prompt” edit someone might make without thinking. The good prompt remains `prompts/v1.yaml`. The committed baseline is still from **v1** at `baselines/v1_baseline.json`.
+That is the kind of “reduce mis-routing / when unsure use general” edit someone might make without thinking. The good prompt remains `prompts/v1.yaml`. The committed baseline is still from **v1** at `baselines/v1_baseline.json`.
 
 ### How to run the demo
 
@@ -202,8 +202,9 @@ python -m llm_regression_detector.eval.runner \
 **What changed in the degraded prompt:**
 
 ```
-version → v1_degraded; category defs simplified; multi-topic / anti-invention
-rules removed; few-shots reduced from 3 → 1 (billing only).
+version → v1_degraded; categories narrowed to "clearly only X"; rules force
+"when in doubt → general" and multi-topic → general; few-shot is one mixed
+general example (no billing/technical/account demos).
 ```
 
 **Accuracy delta (paste after run):**
