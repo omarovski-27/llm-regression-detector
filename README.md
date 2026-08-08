@@ -109,6 +109,7 @@ python -m llm_regression_detector.eval.runner \
 
 - The golden dataset has **15** cases. The smallest change in category accuracy you can measure is **100/15 ≈ 6.7 percentage points** (one case). A jump from 100% to 93.3% is one flip; there is nothing between those values.
 - Thresholds finer than that resolution are not meaningful at this size. Setting a gate at 97%, for example, does not distinguish any outcome the suite can actually produce.
+- **Default CLI threshold (93) and CI threshold (90) are behaviourally equivalent at N=15.** Possible category accuracies jump in steps of one case (…, 86.7%, 93.3%, 100%). Nothing lands between 86.7% and 93.3%, so both gates **pass at 0–1 wrong** and **fail at 2+ wrong**. The two numbers only diverge once the golden set grows (for example at N=35, one/two/three misses are 97.1% / 94.3% / 91.4%). Prefer thinking in “how many cases may fail” until N is larger.
 - LLM outputs are non-deterministic even at temperature 0. One case flipping between runs can be noise rather than a real regression. Treat single-case swings cautiously; repeated or multi-case drops are stronger signals.
 
 ## Project structure
