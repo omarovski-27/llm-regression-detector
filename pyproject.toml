@@ -44,9 +44,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/YOUR_USERNAME/llm-regression-detector"
-Repository = "https://github.com/YOUR_USERNAME/llm-regression-detector"
-Issues = "https://github.com/YOUR_USERNAME/llm-regression-detector/issues"
+Homepage = "https://github.com/omarovski-27/llm-regression-detector"
+Repository = "https://github.com/omarovski-27/llm-regression-detector"
+Issues = "https://github.com/omarovski-27/llm-regression-detector/issues"
 
 [project.scripts]
 llm-eval = "llm_regression_detector.eval.runner:cli"

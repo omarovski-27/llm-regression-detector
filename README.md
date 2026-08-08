@@ -57,7 +57,7 @@ Teams need something closer to **regression testing for AI**: fixed inputs, expe
 **Requirements:** Python 3.11+, OpenAI API key
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/llm-regression-detector.git
+git clone https://github.com/omarovski-27/llm-regression-detector.git
 cd llm-regression-detector
 
 python -m venv .venv
