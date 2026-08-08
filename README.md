@@ -184,16 +184,34 @@ python -m llm_regression_detector.eval.runner \
 
 4. **Expect** a non-zero exit and a regression section when the degraded prompt is worse.
 
-**Terminal output (paste after you run the degraded prompt):**
+**What I changed in the degraded prompt:**
 
 ```
-<!-- PASTE DEMO TERMINAL OUTPUT HERE -->
+<!-- PASTE: short description of the edit to v1_degraded.yaml -->
 ```
 
-**CI screenshot (red failing check after a bad change on main/PR):**
+**Accuracy delta:**
 
 ```
-<!-- PASTE / LINK RED CI SCREENSHOT HERE -->
+<!-- PASTE: e.g. 100% → X% (Δ −Y pp, Z cases flipped) -->
+```
+
+**BEFORE (baseline run output):**
+
+```
+<!-- PASTE: terminal output from the known-good / baseline side -->
+```
+
+**AFTER (degraded run output):**
+
+```
+<!-- PASTE: full terminal output from python scripts/demo_regression.py -->
+```
+
+**Red CI screenshot:**
+
+```
+<!-- PASTE or link: red GitHub Actions check after pushing the degradation -->
 ```
 
 ## GitHub Actions
