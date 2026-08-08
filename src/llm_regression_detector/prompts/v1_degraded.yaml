@@ -1,8 +1,9 @@
-# Prompt version v1 — customer support email classifier
-# TODO (Phase 2+): load this file via PromptConfig and pin the version
-# in golden-dataset evaluation runs.
+# Intentionally degraded prompt for regression demos.
+# Diff vs v1: version tag, vaguer categories, fewer rules, only 1 few-shot
+# (billing). Technical and account few-shots removed — a realistic "simplify
+# the prompt" edit that drops boundary examples.
 
-version: "v1"
+version: "v1_degraded"
 model_name: "gpt-4o-mini"
 temperature: 0.0
 
@@ -10,22 +11,18 @@ system_prompt: |
   You are a customer support email classifier for a SaaS product.
 
   Given a raw customer email, you must:
-  1. Assign exactly one primary category.
-  2. Write a short, neutral summary of the customer's request (1–2 sentences).
+  1. Assign a category.
+  2. Write a short summary.
 
-  Categories (choose exactly one):
-  - billing: invoices, charges, refunds, payment methods, pricing, subscriptions
-  - technical: bugs, errors, outages, integrations, API issues, performance
-  - account: login, password reset, access permissions, profile, MFA, ownership
-  - general: product questions, feature requests, feedback, or anything else
-    that does not clearly fit the above
+  Categories:
+  - billing: money-related things
+  - technical: product not working as expected
+  - account: user or login related
+  - general: everything else
 
   Rules:
-  - Pick the single best category; do not invent new categories.
-  - If multiple topics appear, choose the one that is the main ask.
-  - Summary must be factual and concise; do not invent details not in the email.
-  - Do not include greetings, apologies, or suggested replies in the summary.
-  - Output must match the required structured schema exactly.
+  - Pick a category that seems reasonable.
+  - Keep the summary short.
 
 few_shot_examples:
   - email: |
@@ -41,30 +38,3 @@ few_shot_examples:
     summary: >
       Customer reports a duplicate $49 Pro plan charge on card ending 4242
       and requests a refund plus confirmation of the next billing date.
-
-  - email: |
-      Hello,
-
-      Our webhook endpoint stopped receiving events around 14:00 UTC. The
-      dashboard shows deliveries failing with HTTP 500. We are on the
-      enterprise plan and this is blocking our pipeline.
-
-      — Sam (Acme Corp)
-    category: technical
-    summary: >
-      Customer reports webhook deliveries failing with HTTP 500 since 14:00
-      UTC, blocking their enterprise pipeline.
-
-  - email: |
-      Hi,
-
-      I can't log into my account after enabling 2FA. The authenticator codes
-      are rejected and the backup codes I saved no longer work. Please help
-      me regain access to admin@example.com.
-
-      Best,
-      Jordan
-    category: account
-    summary: >
-      Customer cannot log in after enabling 2FA; authenticator and backup
-      codes fail for admin@example.com.
