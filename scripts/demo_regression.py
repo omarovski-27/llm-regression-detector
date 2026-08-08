@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
-"""Reproducible regression demo against the committed baseline.
+"""Reproducible regression demo against the committed v1 baseline.
 
 Runs category-only evaluation using ``prompts/v1_degraded.yaml`` and compares
-results to ``baselines/v1_baseline.json``.
+results to ``baselines/v1_baseline.json`` (the known-good v1 run).
 
-You introduce the degradation in ``v1_degraded.yaml`` yourself (the committed
-copy starts as an exact clone of ``v1.yaml``). Until you change it, this script
-should report no regression.
+The degraded prompt is intentionally weaker than v1 (fewer few-shots, vaguer
+categories). This script always pins ``--baseline`` to the v1 baseline so a
+changed YAML ``version: v1_degraded`` does not look for a missing
+``v1_degraded_baseline.json``.
 
 Usage (from repo root, with venv active and OPENAI_API_KEY set)::
 
     python scripts/demo_regression.py
 
-Equivalent two-command sequence::
+Equivalent::
 
     python -m llm_regression_detector.eval.runner \\
       --prompt-version v1_degraded \\
       --baseline baselines/v1_baseline.json \\
-      --no-summary-score
+      --no-summary-score \\
+      --min-category-accuracy 90
 
 Exit codes match the eval runner: 0 = pass, 1 = fail / regression / setup error.
 """
@@ -35,22 +37,25 @@ if str(_SRC) not in sys.path:
 
 from llm_regression_detector.eval.reporting import load_json
 from llm_regression_detector.eval.runner import main as eval_main
+from llm_regression_detector.eval.runner import resolve_prompt_path
 
 
 def _print_baseline_snapshot(baseline_path: Path) -> None:
     """Print before metrics from the committed baseline file."""
     baseline = load_json(baseline_path)
-    print("BEFORE (committed baseline)")
+    print("BEFORE (committed v1 baseline)")
     print(f"  path               : {baseline_path}")
     print(f"  timestamp          : {baseline.get('timestamp', 'n/a')}")
     print(f"  prompt_version     : {baseline.get('prompt_version', 'n/a')}")
     print(f"  model              : {baseline.get('model_name', 'n/a')}")
     print(f"  category accuracy  : {baseline.get('category_accuracy_pct', 'n/a')}%")
     print(f"  avg summary score  : {baseline.get('average_summary_score', 'n/a')}")
-    print(f"  correct categories : {baseline.get('correct_categories', 'n/a')}"
-          f" / {baseline.get('total_cases', 'n/a')}")
+    print(
+        f"  correct categories : {baseline.get('correct_categories', 'n/a')}"
+        f" / {baseline.get('total_cases', 'n/a')}"
+    )
     print()
-    print("AFTER (this run — degraded prompt, category-only scoring)")
+    print("AFTER (this run — v1_degraded prompt, category-only scoring)")
     print("  (full report printed by the eval runner below)")
     print()
 
@@ -58,20 +63,22 @@ def _print_baseline_snapshot(baseline_path: Path) -> None:
 def main() -> int:
     """Run degraded-prompt eval vs committed v1 baseline."""
     baseline_path = _REPO_ROOT / "baselines" / "v1_baseline.json"
+    degraded_prompt = resolve_prompt_path(prompt_version="v1_degraded")
 
     print("=" * 60)
     print("Regression demo")
     print("=" * 60)
-    print("Prompt file : prompts/v1_degraded.yaml  (--prompt-version v1_degraded)")
-    print(f"Baseline    : {baseline_path.relative_to(_REPO_ROOT)}  (committed, good run)")
+    print(f"Prompt file : {degraded_prompt}")
+    print("              (--prompt-version v1_degraded)")
+    print(f"Baseline    : {baseline_path}  (committed v1, forced --baseline)")
     print("Scoring     : category only (--no-summary-score)")
-    print()
-    print("Edit src/llm_regression_detector/prompts/v1_degraded.yaml to introduce")
-    print("a realistic prompt regression, then re-run this script.")
-    print("Until you change it, expect no regression (copy of v1).")
+    print("Compare     : always vs baselines/v1_baseline.json (not auto version path)")
     print("=" * 60)
     print()
 
+    if not degraded_prompt.is_file():
+        print(f"Degraded prompt not found: {degraded_prompt}", file=sys.stderr)
+        return 1
     if not baseline_path.is_file():
         print(f"Baseline not found: {baseline_path}", file=sys.stderr)
         return 1
@@ -88,7 +95,6 @@ def main() -> int:
         "--baseline",
         str(baseline_path),
         "--no-summary-score",
-        # Match CI-style gate for the demo; baseline comparison still runs.
         "--min-category-accuracy",
         "90",
     ]
