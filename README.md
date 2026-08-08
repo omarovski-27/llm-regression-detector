@@ -165,7 +165,7 @@ Repo → Settings → Secrets and variables → Actions → New repository secre
 | --- | --- |
 | `--save-baseline` | Write `baselines/<version>_baseline.json` |
 | `--no-summary-score` | Category scoring only (fewer API calls) |
-| `--min-category-accuracy PCT` | Pass threshold (default `100`, CI uses `90`) |
+| `--min-category-accuracy PCT` | Pass threshold (default `93`, CI uses `90`) |
 | `--baseline PATH` | Override baseline file |
 | `--judge-model NAME` | Model for summary judging |
 

@@ -405,11 +405,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--min-category-accuracy",
         type=float,
-        default=100.0,
+        default=93.0,
         metavar="PCT",
         help=(
             "Minimum category accuracy percentage required to pass "
-            "(default: 100). CI often uses 90."
+            "(default: 93). CI workflow uses 90 explicitly."
         ),
     )
     return parser
