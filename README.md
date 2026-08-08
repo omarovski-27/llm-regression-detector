@@ -161,18 +161,31 @@ Result: PASS (accuracy 100.0% >= 100.0%, no regressions)
 
 ## Proving it works
 
-Use a deliberate prompt degradation to show that the detector catches regressions.
+This section is the **evidence slot** for a real regression demo.  
+**Status: waiting for a live demo run** — paste real terminal output below after you run the commands. Do not invent numbers.
 
-1. **Baseline is already committed** at `baselines/v1_baseline.json` (known-good `v1` run).
-2. **Edit** `src/llm_regression_detector/prompts/v1_degraded.yaml`  
-   (starts as a copy of `v1.yaml` — change category rules, drop a few-shot, etc.).
-3. **Run the demo** (category-only, compares to the committed baseline):
+### What is already degraded
+
+`src/llm_regression_detector/prompts/v1_degraded.yaml` is **not** the same as `v1.yaml`. It deliberately:
+
+- Sets `version: "v1_degraded"`
+- **Removes 2 of 3 few-shot examples** (keeps only the billing example; drops technical and account)
+- **Weakens category definitions** (vague one-liners instead of concrete topic lists)
+- **Drops important rules** (no “single best category”, no multi-topic “main ask”, no “don’t invent details”)
+
+That is the kind of “simplify the prompt” edit someone might make without thinking. The good prompt remains `prompts/v1.yaml`. The committed baseline is still from **v1** at `baselines/v1_baseline.json`.
+
+### How to run the demo
+
+1. Baseline on disk: `baselines/v1_baseline.json` (known-good **v1** run, 15/15).
+2. Degraded prompt on disk: `prompts/v1_degraded.yaml` (as above).
+3. Run (category-only, **always** compares to the v1 baseline):
 
 ```bash
 python scripts/demo_regression.py
 ```
 
-Or the equivalent two-command form:
+Equivalent:
 
 ```bash
 python -m llm_regression_detector.eval.runner \
@@ -182,36 +195,39 @@ python -m llm_regression_detector.eval.runner \
   --min-category-accuracy 90
 ```
 
-4. **Expect** a non-zero exit and a regression section when the degraded prompt is worse.
+4. On a real degradation you should see a **non-zero exit**, lower accuracy, and/or `*** REGRESSIONS DETECTED ***`. Then paste the evidence below.
 
-**What I changed in the degraded prompt:**
+### Evidence (paste real results only)
 
-```
-<!-- PASTE: short description of the edit to v1_degraded.yaml -->
-```
-
-**Accuracy delta:**
+**What changed in the degraded prompt:**
 
 ```
-<!-- PASTE: e.g. 100% → X% (Δ −Y pp, Z cases flipped) -->
+version → v1_degraded; category defs simplified; multi-topic / anti-invention
+rules removed; few-shots reduced from 3 → 1 (billing only).
+```
+
+**Accuracy delta (paste after run):**
+
+```
+<!-- WAITING FOR DEMO RUN: e.g. 100% → X% (Δ −Y pp, Z cases flipped) -->
 ```
 
 **BEFORE (baseline run output):**
 
 ```
-<!-- PASTE: terminal output from the known-good / baseline side -->
+<!-- WAITING FOR DEMO RUN: paste known-good / baseline snapshot or prior v1 report -->
 ```
 
 **AFTER (degraded run output):**
 
 ```
-<!-- PASTE: full terminal output from python scripts/demo_regression.py -->
+<!-- WAITING FOR DEMO RUN: paste full output of python scripts/demo_regression.py -->
 ```
 
 **Red CI screenshot:**
 
 ```
-<!-- PASTE or link: red GitHub Actions check after pushing the degradation -->
+<!-- WAITING FOR DEMO RUN: paste or link red GitHub Actions check if you push degradation on a branch that runs CI against a broken prompt -->
 ```
 
 ## GitHub Actions
