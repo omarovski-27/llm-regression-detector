@@ -117,7 +117,9 @@ python -m llm_regression_detector.eval.runner \
 llm-regression-detector/
 ├── src/llm_regression_detector/
 │   ├── feature/classifier.py    # LLM feature under test
-│   ├── prompts/v1.yaml          # Versioned system prompt + few-shots
+│   ├── prompts/
+│   │   ├── v1.yaml              # Versioned system prompt + few-shots
+│   │   └── v1_degraded.yaml     # Sandbox copy for regression demos
 │   ├── models/schemas.py        # Pydantic models
 │   └── eval/
 │       ├── runner.py            # CLI orchestration
@@ -126,6 +128,8 @@ llm-regression-detector/
 │       └── regression.py        # Baseline comparison
 ├── data/golden/v1.json          # 15 hand-labeled cases
 ├── baselines/v1_baseline.json   # Committed quality baseline
+├── scripts/demo_regression.py   # Prove-it demo vs baseline
+├── DECISIONS.md                 # Decision log template
 ├── reports/                     # Local run artifacts (gitignored)
 ├── .github/workflows/eval.yml   # CI evaluation gate
 └── pyproject.toml
@@ -154,6 +158,43 @@ Baseline comparison : OK — no regressions detected
 Result: PASS (accuracy 100.0% >= 100.0%, no regressions)
 ```
 
+## Proving it works
+
+Use a deliberate prompt degradation to show that the detector catches regressions.
+
+1. **Baseline is already committed** at `baselines/v1_baseline.json` (known-good `v1` run).
+2. **Edit** `src/llm_regression_detector/prompts/v1_degraded.yaml`  
+   (starts as a copy of `v1.yaml` — change category rules, drop a few-shot, etc.).
+3. **Run the demo** (category-only, compares to the committed baseline):
+
+```bash
+python scripts/demo_regression.py
+```
+
+Or the equivalent two-command form:
+
+```bash
+python -m llm_regression_detector.eval.runner \
+  --prompt-version v1_degraded \
+  --baseline baselines/v1_baseline.json \
+  --no-summary-score \
+  --min-category-accuracy 90
+```
+
+4. **Expect** a non-zero exit and a regression section when the degraded prompt is worse.
+
+**Terminal output (paste after you run the degraded prompt):**
+
+```
+<!-- PASTE DEMO TERMINAL OUTPUT HERE -->
+```
+
+**CI screenshot (red failing check after a bad change on main/PR):**
+
+```
+<!-- PASTE / LINK RED CI SCREENSHOT HERE -->
+```
+
 ## GitHub Actions
 
 Workflow: [`.github/workflows/eval.yml`](.github/workflows/eval.yml)
@@ -169,6 +210,7 @@ Repo → Settings → Secrets and variables → Actions → New repository secre
 
 | Flag | Purpose |
 | --- | --- |
+| `--prompt-version VERSION` | Load `prompts/<VERSION>.yaml` (e.g. `v1_degraded`) |
 | `--save-baseline` | Write `baselines/<version>_baseline.json` |
 | `--no-summary-score` | Category scoring only (fewer API calls) |
 | `--min-category-accuracy PCT` | Pass threshold (default `93`, CI uses `90`) |

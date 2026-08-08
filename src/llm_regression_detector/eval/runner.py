@@ -36,11 +36,37 @@ from llm_regression_detector.models.schemas import PromptConfig
 # Project root: .../llm-regression-detector
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 _DEFAULT_GOLDEN_PATH = _PROJECT_ROOT / "data" / "golden" / "v1.json"
-_DEFAULT_PROMPT_PATH = (
-    _PROJECT_ROOT / "src" / "llm_regression_detector" / "prompts" / "v1.yaml"
+_DEFAULT_PROMPTS_DIR = (
+    _PROJECT_ROOT / "src" / "llm_regression_detector" / "prompts"
 )
+_DEFAULT_PROMPT_PATH = _DEFAULT_PROMPTS_DIR / "v1.yaml"
 _DEFAULT_REPORTS_DIR = _PROJECT_ROOT / "reports"
 _DEFAULT_BASELINES_DIR = _PROJECT_ROOT / "baselines"
+
+
+def resolve_prompt_path(
+    prompt_path: str | Path | None = None,
+    prompt_version: str | None = None,
+) -> Path:
+    """Resolve which prompt YAML to load.
+
+    If ``prompt_version`` is set (e.g. ``v1`` or ``v1_degraded``), load
+    ``prompts/<prompt_version>.yaml`` from the package prompts directory.
+    Otherwise use ``prompt_path`` (default: prompts/v1.yaml).
+
+    ``--prompt-version`` wins when both are provided.
+    """
+    if prompt_version:
+        stem = prompt_version.strip()
+        if stem.endswith(".yaml") or stem.endswith(".yml"):
+            stem = Path(stem).stem
+        candidate = _DEFAULT_PROMPTS_DIR / f"{stem}.yaml"
+        if not candidate.is_file():
+            raise FileNotFoundError(
+                f"No prompt file for version {prompt_version!r}: {candidate}"
+            )
+        return candidate
+    return Path(prompt_path) if prompt_path is not None else _DEFAULT_PROMPT_PATH
 
 
 def load_golden_dataset(path: str | Path) -> list[dict[str, Any]]:
@@ -372,6 +398,15 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Path to prompt YAML (default: prompts/v1.yaml)",
     )
     parser.add_argument(
+        "--prompt-version",
+        default=None,
+        metavar="VERSION",
+        help=(
+            "Load prompts/<VERSION>.yaml from the package prompts directory "
+            "(e.g. v1, v1_degraded). Overrides the prompt_path argument when set."
+        ),
+    )
+    parser.add_argument(
         "--save-baseline",
         action="store_true",
         help="Save this run as baselines/<prompt_version>_baseline.json",
@@ -426,9 +461,13 @@ def main(argv: list[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
 
     try:
+        prompt_path = resolve_prompt_path(
+            prompt_path=args.prompt_path,
+            prompt_version=args.prompt_version,
+        )
         summary = run_evaluation(
             args.golden_path,
-            args.prompt_path,
+            prompt_path,
             judge_model=args.judge_model,
             score_summaries=not args.no_summary_score,
         )
