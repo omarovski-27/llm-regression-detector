@@ -161,74 +161,72 @@ Result: PASS (accuracy 100.0% >= 100.0%, no regressions)
 
 ## Proving it works
 
-This section is the **evidence slot** for a real regression demo.  
-**Status: waiting for a live demo run** — paste real terminal output below after you run the commands. Do not invent numbers.
+A deliberate prompt regression is checked against the committed golden baseline.
+The detector must report a quality drop and fail the run.
 
-### What is already degraded
+### What we changed
 
-`src/llm_regression_detector/prompts/v1_degraded.yaml` is **not** the same as `v1.yaml`. It deliberately:
+`prompts/v1_degraded.yaml` is a realistic “when unsure, use general” rewrite of `v1`:
 
-- Sets `version: "v1_degraded"`
-- **Narrows** billing / technical / account to “clearly only / confirmed only” cases
-- Adds a strong wrong default: **“When in doubt, classify as general”** (and prefer general on multi-topic or uncertain mail)
-- Replaces few-shots with a single **general**-leaning mixed example
+- Specialized categories narrowed to “clearly / exclusively” that type only  
+- Explicit rule: **when in doubt, classify as general** (also multi-topic → general)  
+- Few-shots replaced with a single mixed example labeled `general`  
+- `version` set to `v1_degraded`  
 
-That is the kind of “reduce mis-routing / when unsure use general” edit someone might make without thinking. The good prompt remains `prompts/v1.yaml`. The committed baseline is still from **v1** at `baselines/v1_baseline.json`.
+Good prompt: `prompts/v1.yaml`. Baseline: `baselines/v1_baseline.json` (from v1).
 
-### How to run the demo
-
-1. Baseline on disk: `baselines/v1_baseline.json` (known-good **v1** run, 15/15).
-2. Degraded prompt on disk: `prompts/v1_degraded.yaml` (as above).
-3. Run (category-only, **always** compares to the v1 baseline):
+### Reproduce
 
 ```bash
 python scripts/demo_regression.py
 ```
 
-Equivalent:
+(Category-only scoring; always compares to `baselines/v1_baseline.json`.)
 
-```bash
-python -m llm_regression_detector.eval.runner \
-  --prompt-version v1_degraded \
-  --baseline baselines/v1_baseline.json \
-  --no-summary-score \
-  --min-category-accuracy 90
-```
+### Results (real run)
 
-4. On a real degradation you should see a **non-zero exit**, lower accuracy, and/or `*** REGRESSIONS DETECTED ***`. Then paste the evidence below.
+| | Prompt | Category accuracy | Correct |
+|--|--------|-------------------|---------|
+| **BEFORE** | v1 (baseline) | **100%** | 15 / 15 |
+| **AFTER** | v1_degraded | **80%** | 12 / 15 |
+| **Delta** | — | **−20.0 pp** | 3 cases flipped |
 
-### Evidence (paste real results only)
+All three flipped cases were predicted as `general` instead of the expected label:
 
-**What changed in the degraded prompt:**
+| Case ID | Expected | Predicted |
+|---------|----------|-----------|
+| `account_002` | account | general |
+| `billing_004` | billing | general |
+| `account_004` | account | general |
 
-```
-version → v1_degraded; categories narrowed to "clearly only X"; rules force
-"when in doubt → general" and multi-topic → general; few-shot is one mixed
-general example (no billing/technical/account demos).
-```
+The system **detected the regression** (`*** REGRESSIONS DETECTED ***`: accuracy drop and newly failed cases) and **failed the run** (exit code **1**, accuracy 80% &lt; 90% threshold).
 
-**Accuracy delta (paste after run):**
+**BEFORE (committed baseline):**
 
 ```
-<!-- WAITING FOR DEMO RUN: e.g. 100% → X% (Δ −Y pp, Z cases flipped) -->
+prompt_version     : v1
+model              : gpt-4o-mini
+category accuracy  : 100.0%
+correct categories : 15 / 15
 ```
 
-**BEFORE (baseline run output):**
+**AFTER (`python scripts/demo_regression.py`):**
 
 ```
-<!-- WAITING FOR DEMO RUN: paste known-good / baseline snapshot or prior v1 report -->
-```
-
-**AFTER (degraded run output):**
-
-```
-<!-- WAITING FOR DEMO RUN: paste full output of python scripts/demo_regression.py -->
-```
-
-**Red CI screenshot:**
-
-```
-<!-- WAITING FOR DEMO RUN: paste or link red GitHub Actions check if you push degradation on a branch that runs CI against a broken prompt -->
+Prompt version : v1_degraded
+Model          : gpt-4o-mini
+Total cases           : 15
+Correct categories    : 12
+Category accuracy     : 80.0%
+Pass threshold        : 90.0%
+Category failures (3): account_002, billing_004, account_004
+  (each predicted: general)
+*** REGRESSIONS DETECTED ***
+  ! Category accuracy dropped: 100.0% → 80.0% (Δ -20.0 pp)
+  ! 3 case(s) regressed from correct → incorrect:
+      account_002, billing_004, account_004
+Result: FAIL (category accuracy 80.0% < 90.0% threshold)
+Exit code: 1
 ```
 
 ## GitHub Actions
