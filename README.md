@@ -251,17 +251,6 @@ Repo → Settings → Secrets and variables → Actions → New repository secre
 | `--baseline PATH` | Override baseline file |
 | `--judge-model NAME` | Model for summary judging |
 
-## Roadmap
-
-- [x] Classifier + versioned prompts  
-- [x] Golden dataset + category eval  
-- [x] Summary LLM-as-judge  
-- [x] Baselines + regression detection  
-- [x] JSON reports + GitHub Actions  
-- [ ] HTML report dashboard  
-- [ ] Multi-feature / multi-prompt suites  
-- [ ] Cost and latency tracking  
-- [ ] Pluggable judges (local embeddings, custom metrics)  
 
 ## License
 
